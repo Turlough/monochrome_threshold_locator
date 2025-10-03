@@ -46,10 +46,8 @@ class ImageProcessor(QThread):
             # Convert to QPixmap
             pixmap = QPixmap.fromImage(q_image)
             
-            # Scale to fit display (max width 400px, maintain aspect ratio)
-            scaled_pixmap = pixmap.scaled(400, 300, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
-            
-            self.imageProcessed.emit(scaled_pixmap)
+            # Let the label handle scaling to fit while maintaining aspect ratio
+            self.imageProcessed.emit(pixmap)
             
         except Exception as e:
             print(f"Error processing image: {e}")
@@ -127,6 +125,7 @@ class MonochromeThresholdLocator(QMainWindow):
     def init_ui(self):
         self.setWindowTitle("Monochrome Threshold Locator")
         self.setGeometry(100, 100, 1200, 800)
+        self.showMaximized()  # Open full screen by default
         
         # Create menu bar
         self.create_menu_bar()
@@ -181,7 +180,7 @@ class MonochromeThresholdLocator(QMainWindow):
         scroll_area.setWidget(self.thumbnail_container)
         thumbnail_layout.addWidget(scroll_area)
         
-        main_layout.addWidget(thumbnail_frame, 1)  # 1/3 of the width
+        main_layout.addWidget(thumbnail_frame, 2)  # 2/3 of the width
     
     def create_image_panel(self, main_layout):
         """Create the right panel for image display and controls"""
@@ -192,7 +191,8 @@ class MonochromeThresholdLocator(QMainWindow):
         # Image display
         self.image_label = QLabel()
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.image_label.setMinimumSize(400, 300)
+        self.image_label.setMinimumSize(200, 200)
+        self.image_label.setScaledContents(True)  # Enable scaling to fit
         self.image_label.setStyleSheet("""
             QLabel {
                 border: 1px solid gray;
@@ -201,7 +201,7 @@ class MonochromeThresholdLocator(QMainWindow):
         """)
         self.image_label.setText("No image selected")
         
-        # Threshold slider
+        # Threshold slider (moved to bottom)
         threshold_layout = QHBoxLayout()
         threshold_layout.addWidget(QLabel("Threshold:"))
         
@@ -216,11 +216,11 @@ class MonochromeThresholdLocator(QMainWindow):
         threshold_layout.addWidget(self.threshold_slider)
         threshold_layout.addWidget(self.threshold_value_label)
         
-        # Add to layout
-        image_layout.addWidget(self.image_label)
-        image_layout.addLayout(threshold_layout)
+        # Add to layout - image first, then slider at bottom
+        image_layout.addWidget(self.image_label, 1)  # Give image most of the space
+        image_layout.addLayout(threshold_layout, 0)  # Slider at bottom
         
-        main_layout.addWidget(image_frame, 2)  # 2/3 of the width
+        main_layout.addWidget(image_frame, 1)  # 1/3 of the width
     
     def load_images(self):
         """Load images from selected folder"""
