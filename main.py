@@ -59,7 +59,11 @@ class ThumbnailWidget(QLabel):
     def __init__(self, image_path):
         super().__init__()
         self.image_path = image_path
-        self.setFixedSize(100, 100)
+        # A4 portrait aspect ratio: 210/297 ≈ 0.707
+        # Size calculated for 6 columns with 5px margins
+        thumbnail_width = 118
+        thumbnail_height = int(thumbnail_width / 0.707)  # A4 portrait ratio
+        self.setFixedSize(thumbnail_width, thumbnail_height)
         self.setStyleSheet("""
             QLabel {
                 border: 2px solid gray;
@@ -78,8 +82,11 @@ class ThumbnailWidget(QLabel):
         try:
             pixmap = QPixmap(str(self.image_path))
             if not pixmap.isNull():
-                # Scale to fit thumbnail size
-                scaled_pixmap = pixmap.scaled(96, 96, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+                # Scale to fit thumbnail size, accounting for border
+                thumbnail_width = 118
+                thumbnail_height = int(thumbnail_width / 0.707)  # A4 portrait ratio
+                # Subtract border width (2px on each side = 4px total)
+                scaled_pixmap = pixmap.scaled(thumbnail_width - 4, thumbnail_height - 4, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
                 self.setPixmap(scaled_pixmap)
             else:
                 self.setText("Error")
